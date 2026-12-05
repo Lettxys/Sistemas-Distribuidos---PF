@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package matriculas;
+
+service MatriculasService {
+  rpc CriarPlano (PlanoRequest) returns (PlanoResponse);
+  rpc ListarPlanos (Vazio) returns (ListaPlanos);
+  rpc Matricular (MatriculaRequest) returns (MatriculaResponse);
+  rpc VerificarStatus (AlunoRequest) returns (MatriculaResponse);
+}
+
+message Vazio {}
+
+message PlanoRequest {
+  string nome = 1;     // mensal, trimestral, anual
+  int32 duracao_dias = 2;
+  double preco = 3;
+}
+
+message PlanoResponse {
+  bool ok = 1;
+  int32 id = 2;
+  string nome = 3;
+  int32 duracao_dias = 4;
+  double preco = 5;
+  string mensagem = 6;
+}
+
+message ListaPlanos {
+  repeated PlanoResponse planos = 1;
+}
+
+message MatriculaRequest {
+  int32 aluno_id = 1;
+  string email = 2;
+  int32 plano_id = 3;
+}
+
+message AlunoRequest {
+  int32 aluno_id = 1;
+}
+
+message MatriculaResponse {
+  bool ok = 1;
+  string status = 2; // "ativa", "vencida" ou "sem_matricula"
+  string plano = 3;
+  string vencimento = 4;
+  string mensagem = 5;
+}

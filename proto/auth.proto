@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc Cadastrar (CadastroRequest) returns (UsuarioResponse);
+  rpc Login (LoginRequest) returns (LoginResponse);
+  rpc ValidarToken (TokenRequest) returns (UsuarioResponse);
+}
+
+message CadastroRequest {
+  string nome = 1;
+  string email = 2;
+  string senha = 3;
+  string perfil = 4; // "aluno" ou "recepcao"
+}
+
+message LoginRequest {
+  string email = 1;
+  string senha = 2;
+}
+
+message LoginResponse {
+  bool ok = 1;
+  string token = 2;
+  string mensagem = 3;
+}
+
+message TokenRequest {
+  string token = 1;
+}
+
+message UsuarioResponse {
+  bool ok = 1;
+  int32 id = 2;
+  string nome = 3;
+  string email = 4;
+  string perfil = 5;
+  string mensagem = 6;
+}

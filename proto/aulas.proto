@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package aulas;
+
+service AulasService {
+  rpc CriarAula (AulaRequest) returns (AulaResponse);
+  rpc ListarAulas (Vazio) returns (ListaAulas);
+  rpc Reservar (ReservaRequest) returns (ReservaResponse);
+}
+
+message Vazio {}
+
+message AulaRequest {
+  string nome = 1;     // spinning, funcional, yoga...
+  string horario = 2;  // ex: "2026-12-08 18:00"
+  int32 vagas = 3;
+}
+
+message AulaResponse {
+  bool ok = 1;
+  int32 id = 2;
+  string nome = 3;
+  string horario = 4;
+  int32 vagas = 5;
+  string mensagem = 6;
+}
+
+message ListaAulas {
+  repeated AulaResponse aulas = 1;
+}
+
+message ReservaRequest {
+  int32 aula_id = 1;
+  int32 aluno_id = 2;
+  string email = 3;
+}
+
+message ReservaResponse {
+  bool ok = 1;
+  string mensagem = 2;
+}

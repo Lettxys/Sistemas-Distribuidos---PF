@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package checkin;
+
+service CheckinService {
+  rpc FazerCheckin (CheckinRequest) returns (CheckinResponse);
+}
+
+message CheckinRequest {
+  int32 aluno_id = 1;
+}
+
+message CheckinResponse {
+  bool ok = 1;
+  string mensagem = 2;
+  string data_hora = 3;
+}
