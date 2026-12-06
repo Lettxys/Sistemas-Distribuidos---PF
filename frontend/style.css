@@ -1,0 +1,219 @@
+/*cores principais, DEIXA AMARELO*/
+:root {
+  --amarelo: #ffc20e;
+  --preto: #111111;
+  --cinza-escuro: #1c1c1c;
+  --cinza: #f3f3f3;
+  --texto: #222222;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--cinza);
+  color: var(--texto);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2 {
+  text-transform: uppercase;
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+
+/* ---------- topo ---------- */
+header {
+  background: var(--preto);
+  color: white;
+  padding: 16px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span { color: var(--amarelo); }
+
+#usuario-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- botõese campos ---------- */
+button {
+  background: var(--amarelo);
+  color: var(--preto);
+  border: none;
+  border-radius: 30px;
+  padding: 11px 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+}
+
+button:hover { opacity: 0.9; transform: scale(1.02); }
+
+.btn-contorno {
+  background: transparent;
+  color: white;
+  border: 2px solid var(--amarelo);
+  padding: 6px 16px;
+}
+
+.btn-grande { font-size: 18px; padding: 16px 36px; }
+
+input, select {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.caixa button { width: 100%; }
+
+/* ---------- tela de login ---------- */
+.hero {
+  flex: 1;
+  background: linear-gradient(120deg, var(--preto) 55%, var(--cinza-escuro) 55%);
+  color: white;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 60px 40px;
+}
+
+.hero-texto { max-width: 480px; }
+
+.hero-texto h1 { font-size: 56px; line-height: 1.05; }
+.hero-texto h1 span { color: var(--amarelo); }
+.hero-texto p { font-size: 18px; color: #ccc; line-height: 1.5; }
+
+.hero-tags span {
+  display: inline-block;
+  border: 1px solid var(--amarelo);
+  color: var(--amarelo);
+  border-radius: 20px;
+  padding: 4px 14px;
+  margin: 6px 6px 0 0;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.hero-forms { display: flex; gap: 20px; flex-wrap: wrap; }
+
+/* ---------- caixas e cartões ---------- */
+.caixa {
+  background: white;
+  color: var(--texto);
+  border-radius: 12px;
+  padding: 24px;
+  width: 300px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.caixa h2 { font-size: 18px; border-left: 5px solid var(--amarelo); padding-left: 10px; }
+
+.faixa {
+  background: var(--preto);
+  color: white;
+  padding: 36px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.faixa h1 { font-size: 34px; }
+.faixa h1 span { color: var(--amarelo); }
+.faixa p { margin: 0; color: #ccc; }
+
+.conteudo { padding: 10px 40px 40px; }
+
+.titulo-secao { margin-top: 30px; font-size: 22px; }
+
+.grade { display: flex; flex-wrap: wrap; gap: 20px; }
+
+.cartao {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  width: 230px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  border-top: 6px solid var(--amarelo);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cartao h3 { margin: 0; text-transform: uppercase; font-size: 20px; }
+.cartao .preco { font-size: 30px; font-weight: 900; }
+.cartao .preco small { font-size: 14px; font-weight: 400; color: #777; }
+.cartao .info { color: #666; font-size: 14px; }
+.cartao button { margin-top: 10px; }
+
+.vagas {
+  align-self: flex-start;
+  background: var(--preto);
+  color: var(--amarelo);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vazio { color: #777; }
+
+/* selo de status da matrícula */
+.selo {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+.selo.ativa { background: #2ecc71; color: white; }
+.selo.vencida { background: #e74c3c; color: white; }
+.selo.sem_matricula { background: #777; color: white; }
+
+/* ---------- mensagens ---------- */
+#mensagem {
+  position: fixed;
+  top: 80px;
+  right: 30px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+.sucesso { background: #2ecc71; color: white; }
+.erro { background: #e74c3c; color: white; }
+.escondido { display: none !important; }
+
+footer {
+  background: var(--preto);
+  color: #888;
+  text-align: center;
+  padding: 16px;
+  font-size: 13px;
+}

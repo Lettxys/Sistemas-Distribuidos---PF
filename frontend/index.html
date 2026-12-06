@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academia - Sistema de Gestão</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+</head>
+<body>
+  <header>
+    <div class="logo">ACADEMIA<span>.</span></div>
+    <div id="usuario-info" class="escondido">
+      <span id="nome-usuario"></span>
+      <button class="btn-contorno" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
+  <div id="mensagem" class="escondido"></div>
+
+  <!-- Tela de login e cadastro -->
+  <section id="tela-login" class="hero">
+    <div class="hero-texto">
+      <h1>Treine no<br><span>seu ritmo.</span></h1>
+      <p>Escolha seu plano, reserve sua vaga nas aulas coletivas e faça check-in direto pelo sistema.</p>
+      <div class="hero-tags">
+        <span>Spinning</span><span>Funcional</span><span>Yoga</span>
+      </div>
+    </div>
+    <div class="hero-forms">
+      <div class="caixa">
+        <h2>Entrar</h2>
+        <input id="login-email" type="email" placeholder="E-mail">
+        <input id="login-senha" type="password" placeholder="Senha">
+        <button onclick="fazerLogin()">Entrar</button>
+      </div>
+      <div class="caixa">
+        <h2>Criar conta de aluno</h2>
+        <input id="cad-nome" placeholder="Nome">
+        <input id="cad-email" type="email" placeholder="E-mail">
+        <input id="cad-senha" type="password" placeholder="Senha">
+        <button onclick="cadastrar()">Cadastrar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tela do aluno -->
+  <section id="tela-aluno" class="escondido">
+    <div class="faixa">
+      <div>
+        <h1 id="ola-aluno">Olá!</h1>
+        <p id="status-matricula">Carregando...</p>
+      </div>
+      <button class="btn-grande" onclick="fazerCheckin()">Fazer check-in</button>
+    </div>
+
+    <div class="conteudo">
+      <h2 class="titulo-secao">Planos</h2>
+      <div id="lista-planos" class="grade"></div>
+
+      <h2 class="titulo-secao">Aulas com vagas</h2>
+      <div id="lista-aulas-aluno" class="grade"></div>
+    </div>
+  </section>
+
+  <!-- Tela da recepcao -->
+  <section id="tela-recepcao" class="escondido">
+    <div class="faixa">
+      <div>
+        <h1>Painel da recepção</h1>
+        <p>Cadastre planos e aulas coletivas.</p>
+      </div>
+    </div>
+
+    <div class="conteudo">
+      <div class="grade">
+        <div class="caixa">
+          <h2>Novo plano</h2>
+          <input id="plano-nome" placeholder="Nome (ex: semestral)">
+          <input id="plano-dias" type="number" placeholder="Duração em dias">
+          <input id="plano-preco" type="number" step="0.01" placeholder="Preço">
+          <button onclick="criarPlano()">Cadastrar plano</button>
+        </div>
+        <div class="caixa">
+          <h2>Nova aula</h2>
+          <input id="aula-nome" placeholder="Nome (ex: spinning)">
+          <input id="aula-horario" type="datetime-local">
+          <input id="aula-vagas" type="number" placeholder="Vagas">
+          <button onclick="criarAula()">Cadastrar aula</button>
+        </div>
+      </div>
+
+      <h2 class="titulo-secao">Aulas cadastradas (com vagas)</h2>
+      <div id="lista-aulas-recepcao" class="grade"></div>
+    </div>
+  </section>
+
+  <footer>Projeto Final - Sistemas Distribuídos - UFC Crateús</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
