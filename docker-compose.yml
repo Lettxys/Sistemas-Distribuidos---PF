@@ -1,0 +1,105 @@
+services:
+
+  # ---------- infraestrutura ----------
+  postgres:
+    image: postgres:16
+    environment:
+      TZ: America/Fortaleza
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - dados_postgres:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # painel web (guest/guest)
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "8025:8025"     # caixa de e-mails de teste
+
+  # ---------- microsservicos ----------
+  auth:
+    build:
+      context: .
+      dockerfile: auth/Dockerfile
+    environment:
+      TZ: America/Fortaleza
+      DB_URL: postgresql://postgres:postgres@postgres:5432/auth_db
+      JWT_SECRET: segredo-da-academia
+      RECEPCAO_EMAIL: recepcao@academia.com
+      RECEPCAO_SENHA: recepcao123
+    depends_on: [postgres]
+
+  matriculas:
+    build:
+      context: .
+      dockerfile: matriculas/Dockerfile
+    environment:
+      TZ: America/Fortaleza
+      DB_URL: postgresql://postgres:postgres@postgres:5432/matriculas_db
+      RABBIT_HOST: rabbitmq
+      INTERVALO_ROTINA: "30"
+    depends_on: [postgres, rabbitmq]
+
+  aulas:
+    build:
+      context: .
+      dockerfile: aulas/Dockerfile
+    environment:
+      TZ: America/Fortaleza
+      DB_URL: postgresql://postgres:postgres@postgres:5432/aulas_db
+      RABBIT_HOST: rabbitmq
+    depends_on: [postgres, rabbitmq]
+
+  checkin:
+    build:
+      context: .
+      dockerfile: checkin/Dockerfile
+    environment:
+      TZ: America/Fortaleza
+      DB_URL: postgresql://postgres:postgres@postgres:5432/checkin_db
+      MATRICULAS_ADDR: matriculas:50052
+    depends_on: [postgres, matriculas]
+
+  notificacoes:
+    build:
+      context: .
+      dockerfile: notificacoes/Dockerfile
+    environment:
+      TZ: America/Fortaleza
+      RABBIT_HOST: rabbitmq
+      SMTP_HOST: mailhog
+      SMTP_PORT: "1025"
+    depends_on: [rabbitmq, mailhog]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      TZ: America/Fortaleza
+      AUTH_ADDR: auth:50051
+      MATRICULAS_ADDR: matriculas:50052
+      AULAS_ADDR: aulas:50053
+      CHECKIN_ADDR: checkin:50054
+    ports:
+      - "8000:8000"
+    depends_on: [auth, matriculas, aulas, checkin]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on: [gateway]
+
+volumes:
+  dados_postgres:
