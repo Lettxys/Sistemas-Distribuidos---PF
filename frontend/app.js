@@ -12,6 +12,8 @@ async function chamarApi(metodo, rota, corpo) {
 
   const resposta = await fetch(API + rota, opcoes);
   const dados = await resposta.json();
+  // erro 422: o FastAPI manda uma lista quando algum campo veio vazio ou errado
+  if (resposta.status === 422) throw new Error("Preencha todos os campos corretamente");
   if (!resposta.ok) throw new Error(dados.detail || "Erro na requisição");
   return dados;
 }
@@ -76,32 +78,37 @@ async function carregarMatricula() {
   const m = await chamarApi("GET", "/matriculas/minha");
   const p = document.getElementById("status-matricula");
   if (m.status === "sem_matricula") {
-    p.textContent = "Parece que você ainda não tem matrícula. Escolha um plano ao lado!";
+    p.textContent = "Parece que você ainda não tem matrícula. Escolha um plano abaixo!";
   } else {
     p.innerHTML = `<span class="selo ${m.status}">${m.status}</span> Plano ${m.plano} · vence em ${formatarData(m.vencimento)}`;
   }
 }
 
-async function carregarPlanos() {
+async function carregarPlanos(idLista, ehRecepcao) {
   const planos = await chamarApi("GET", "/planos");
   let html = "";
   planos.forEach(p => {
+    const botao = ehRecepcao
+      ? `<button class="btn-excluir" title="Excluir plano" onclick="excluirPlano(${p.id})">🗑️</button>`
+      : `<button onclick="matricular(${p.id})">Escolher</button>`;
     html += `<div class="cartao">
                <h3>${p.nome}</h3>
                <div class="preco">R$ ${p.preco.toFixed(2)}</div>
                <div class="info">${p.duracao_dias} dias de acesso</div>
-               <button onclick="matricular(${p.id})">Escolher</button>
+               ${botao}
              </div>`;
   });
-  document.getElementById("lista-planos").innerHTML = html;
+  document.getElementById(idLista).innerHTML = html;
 }
 
-async function carregarAulas(idLista, comBotao) {
+async function carregarAulas(idLista, ehRecepcao) {
   const aulas = await chamarApi("GET", "/aulas");
   let html = "";
   if (aulas.length === 0) html = "<p class='vazio'>Nenhuma aula com vaga no momento.</p>";
   aulas.forEach(a => {
-    const botao = comBotao ? `<button onclick="reservar(${a.id})">Reservar</button>` : "";
+    const botao = ehRecepcao
+      ? `<button class="btn-excluir" title="Excluir aula" onclick="excluirAula(${a.id})">🗑️</button>`
+      : `<button onclick="reservar(${a.id})">Reservar</button>`;
     html += `<div class="cartao">
                <h3>${a.nome}</h3>
                <div class="info">📅 ${formatarData(a.horario)}</div>
@@ -112,7 +119,21 @@ async function carregarAulas(idLista, comBotao) {
   document.getElementById(idLista).innerHTML = html;
 }
 
+async function carregarMinhasAulas() {
+  const aulas = await chamarApi("GET", "/aulas/minhas");
+  let html = "";
+  if (aulas.length === 0) html = "<p class='vazio'>Você ainda não reservou nenhuma aula.</p>";
+  aulas.forEach(a => {
+    html += `<div class="item-aula">
+               <strong>${a.nome}</strong>
+               <span>📅 ${formatarData(a.horario)}</span>
+             </div>`;
+  });
+  document.getElementById("lista-minhas-aulas").innerHTML = html;
+}
+
 async function matricular(planoId) {
+
   try {
     const r = await chamarApi("POST", "/matriculas", { plano_id: planoId });
     mostrarMensagem(`Matrícula feita no plano ${r.plano}! Vence em ${formatarData(r.vencimento)}.`, "sucesso");
@@ -126,7 +147,8 @@ async function reservar(aulaId) {
   try {
     const r = await chamarApi("POST", `/aulas/${aulaId}/reservar`);
     mostrarMensagem(r.mensagem + " (você vai receber um e-mail)", "sucesso");
-    carregarAulas("lista-aulas-aluno", true);
+    carregarAulas("lista-aulas-aluno", false);
+    carregarMinhasAulas();
   } catch (e) {
     mostrarMensagem(e.message, "erro");
   }
@@ -150,6 +172,8 @@ async function criarPlano() {
       preco: parseFloat(document.getElementById("plano-preco").value),
     });
     mostrarMensagem("Plano cadastrado!", "sucesso");
+    ["plano-nome", "plano-dias", "plano-preco"].forEach(id => document.getElementById(id).value = "");
+    carregarPlanos("lista-planos-recepcao", true);
   } catch (e) {
     mostrarMensagem(e.message, "erro");
   }
@@ -164,13 +188,37 @@ async function criarAula() {
       vagas: parseInt(document.getElementById("aula-vagas").value),
     });
     mostrarMensagem("Aula cadastrada!", "sucesso");
-    carregarAulas("lista-aulas-recepcao", false);
+    ["aula-nome", "aula-horario", "aula-vagas"].forEach(id => document.getElementById(id).value = "");
+    carregarAulas("lista-aulas-recepcao", true);
+  } catch (e) {
+    mostrarMensagem(e.message, "erro");
+  }
+}
+
+async function excluirPlano(id) {
+  if (!confirm("Excluir esse plano?")) return;
+  try {
+    const r = await chamarApi("DELETE", `/planos/${id}`);
+    mostrarMensagem(r.mensagem, "sucesso");
+    carregarPlanos("lista-planos-recepcao", true);
+  } catch (e) {
+    mostrarMensagem(e.message, "erro");
+  }
+}
+
+async function excluirAula(id) {
+  if (!confirm("Excluir essa aula?")) return;
+  try {
+    const r = await chamarApi("DELETE", `/aulas/${id}`);
+    mostrarMensagem(r.mensagem, "sucesso");
+    carregarAulas("lista-aulas-recepcao", true);
   } catch (e) {
     mostrarMensagem(e.message, "erro");
   }
 }
 
 // ---------- inicio ----------
+
 async function iniciar() {
   if (!token) return mostrarTela("tela-login");
   try {
@@ -182,11 +230,13 @@ async function iniciar() {
     if (usuario.perfil === "aluno") {
       mostrarTela("tela-aluno");
       carregarMatricula();
-      carregarPlanos();
-      carregarAulas("lista-aulas-aluno", true);
+      carregarPlanos("lista-planos", false);
+      carregarAulas("lista-aulas-aluno", false);
+      carregarMinhasAulas();
     } else {
       mostrarTela("tela-recepcao");
-      carregarAulas("lista-aulas-recepcao", false);
+      carregarPlanos("lista-planos-recepcao", true);
+      carregarAulas("lista-aulas-recepcao", true);
     }
   } catch (e) {
     sair();

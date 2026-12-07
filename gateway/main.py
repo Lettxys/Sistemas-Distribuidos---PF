@@ -118,6 +118,12 @@ def minha_matricula(authorization: str = Header(None)):
     r = matriculas.VerificarStatus(matriculas_pb2.AlunoRequest(aluno_id=u.id))
     return {"status": r.status, "plano": r.plano, "vencimento": r.vencimento}
 
+@app.get("/aulas/minhas")
+def minhas_aulas(authorization: str = Header(None)):
+    u = usuario_logado(authorization, "aluno")
+    r = aulas.ListarReservas(aulas_pb2.AlunoRequest(aluno_id=u.id))
+    return [{"id": a.id, "nome": a.nome, "horario": a.horario} for a in r.aulas]
+
 @app.post("/aulas/{aula_id}/reservar")
 def reservar(aula_id: int, authorization: str = Header(None)):
     u = usuario_logado(authorization, "aluno")
@@ -155,6 +161,21 @@ def criar_aula(dados: Aula, authorization: str = Header(None)):
     r = aulas.CriarAula(aulas_pb2.AulaRequest(**dados.model_dump()))
     checar(r)
     return {"id": r.id, "nome": r.nome}
+
+
+@app.delete("/planos/{plano_id}")
+def excluir_plano(plano_id: int, authorization: str = Header(None)):
+    usuario_logado(authorization, "recepcao")
+    r = matriculas.ExcluirPlano(matriculas_pb2.PlanoIdRequest(id=plano_id))
+    checar(r)
+    return {"mensagem": r.mensagem}
+
+@app.delete("/aulas/{aula_id}")
+def excluir_aula(aula_id: int, authorization: str = Header(None)):
+    usuario_logado(authorization, "recepcao")
+    r = aulas.ExcluirAula(aulas_pb2.AulaIdRequest(id=aula_id))
+    checar(r)
+    return {"mensagem": r.mensagem}
 
 
 # se algum microsservico estiver fora do ar, responde 503 em vez de quebrar

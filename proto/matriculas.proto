@@ -5,6 +5,7 @@ package matriculas;
 service MatriculasService {
   rpc CriarPlano (PlanoRequest) returns (PlanoResponse);
   rpc ListarPlanos (Vazio) returns (ListaPlanos);
+  rpc ExcluirPlano (PlanoIdRequest) returns (PlanoResponse);
   rpc Matricular (MatriculaRequest) returns (MatriculaResponse);
   rpc VerificarStatus (AlunoRequest) returns (MatriculaResponse);
 }
@@ -15,6 +16,10 @@ message PlanoRequest {
   string nome = 1;     // mensal, trimestral, anual
   int32 duracao_dias = 2;
   double preco = 3;
+}
+
+message PlanoIdRequest {
+  int32 id = 1;
 }
 
 message PlanoResponse {

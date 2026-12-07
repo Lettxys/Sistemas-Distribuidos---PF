@@ -146,6 +146,29 @@ input, select {
 
 .conteudo { padding: 10px 40px 40px; }
 
+/* tela do aluno: conteudo na esquerda e "minhas aulas" na direita */
+.colunas { display: flex; align-items: flex-start; gap: 40px; }
+.principal { flex: 1; min-width: 0; }
+.lateral { width: 340px; }
+
+.item-aula {
+  background: white;
+  border-left: 6px solid var(--amarelo);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.item-aula strong { display: block; text-transform: uppercase; margin-bottom: 4px; }
+.item-aula span { color: #666; font-size: 14px; }
+
+/* em tela pequena o painel desce */
+@media (max-width: 900px) {
+  .colunas { flex-direction: column; align-items: stretch; gap: 0; }
+  .lateral { width: 100%; }
+}
+
 .titulo-secao { margin-top: 30px; font-size: 22px; }
 
 .grade { display: flex; flex-wrap: wrap; gap: 20px; }
@@ -176,6 +199,13 @@ input, select {
   padding: 3px 12px;
   font-size: 13px;
   font-weight: 700;
+}
+
+.cartao .btn-excluir {
+  align-self: flex-end;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 18px;
 }
 
 .vazio { color: #777; }
@@ -211,6 +241,7 @@ input, select {
 .escondido { display: none !important; }
 
 footer {
+  margin-top: auto; /* empurra o rodapé pro fim da tela */
   background: var(--preto);
   color: #888;
   text-align: center;

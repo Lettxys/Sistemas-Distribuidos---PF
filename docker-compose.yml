@@ -15,6 +15,9 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management
+    hostname: rabbitmq   # nome fixo, senao o RabbitMQ nao acha os dados salvos
+    volumes:
+      - dados_rabbitmq:/var/lib/rabbitmq
     ports:
       - "5672:5672"     # AMQP
       - "15672:15672"   # painel web (guest/guest)
@@ -78,6 +81,7 @@ services:
       SMTP_HOST: mailhog
       SMTP_PORT: "1025"
     depends_on: [rabbitmq, mailhog]
+    restart: on-failure   # se o RabbitMQ cair, o servico sobe de novo sozinho
 
   gateway:
     build:
@@ -103,3 +107,4 @@ services:
 
 volumes:
   dados_postgres:
+  dados_rabbitmq:

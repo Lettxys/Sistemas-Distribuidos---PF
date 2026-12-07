@@ -5,6 +5,8 @@ package aulas;
 service AulasService {
   rpc CriarAula (AulaRequest) returns (AulaResponse);
   rpc ListarAulas (Vazio) returns (ListaAulas);
+  rpc ExcluirAula (AulaIdRequest) returns (AulaResponse);
+  rpc ListarReservas (AlunoRequest) returns (ListaAulas);
   rpc Reservar (ReservaRequest) returns (ReservaResponse);
 }
 
@@ -14,6 +16,10 @@ message AulaRequest {
   string nome = 1;     // spinning, funcional, yoga...
   string horario = 2;  // ex: "2026-12-08 18:00"
   int32 vagas = 3;
+}
+
+message AulaIdRequest {
+  int32 id = 1;
 }
 
 message AulaResponse {
@@ -27,6 +33,10 @@ message AulaResponse {
 
 message ListaAulas {
   repeated AulaResponse aulas = 1;
+}
+
+message AlunoRequest {
+  int32 aluno_id = 1;
 }
 
 message ReservaRequest {

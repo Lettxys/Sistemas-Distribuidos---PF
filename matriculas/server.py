@@ -97,6 +97,10 @@ class MatriculasService(matriculas_pb2_grpc.MatriculasServiceServicer):
     def CriarPlano(self, request, context):
         if request.duracao_dias <= 0:
             return matriculas_pb2.PlanoResponse(ok=False, mensagem="Duracao invalida")
+        if not request.nome.strip():
+            return matriculas_pb2.PlanoResponse(ok=False, mensagem="Informe o nome do plano")
+        if request.preco < 0:
+            return matriculas_pb2.PlanoResponse(ok=False, mensagem="O preco nao pode ser negativo")
         with self.cursor() as cur:
             cur.execute(
                 "INSERT INTO planos (nome, duracao_dias, preco) VALUES (%s, %s, %s) RETURNING id",
@@ -117,6 +121,17 @@ class MatriculasService(matriculas_pb2_grpc.MatriculasServiceServicer):
             for l in linhas
         ]
         return matriculas_pb2.ListaPlanos(planos=planos)
+
+    def ExcluirPlano(self, request, context):
+        try:
+            with self.cursor() as cur:
+                cur.execute("DELETE FROM planos WHERE id = %s", (request.id,))
+                if cur.rowcount == 0:
+                    return matriculas_pb2.PlanoResponse(ok=False, mensagem="Plano nao encontrado")
+        except psycopg2.errors.ForeignKeyViolation:
+            # o banco nao deixa apagar um plano que ja tem matricula
+            return matriculas_pb2.PlanoResponse(ok=False, mensagem="Esse plano ja tem alunos matriculados")
+        return matriculas_pb2.PlanoResponse(ok=True, id=request.id, mensagem="Plano excluido")
 
     def Matricular(self, request, context):
         with self.cursor() as cur:

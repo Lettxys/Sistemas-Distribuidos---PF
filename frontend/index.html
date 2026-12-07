@@ -54,12 +54,19 @@
       <button class="btn-grande" onclick="fazerCheckin()">Fazer check-in</button>
     </div>
 
-    <div class="conteudo">
-      <h2 class="titulo-secao">Planos</h2>
-      <div id="lista-planos" class="grade"></div>
+    <div class="conteudo colunas">
+      <div class="principal">
+        <h2 class="titulo-secao">Planos</h2>
+        <div id="lista-planos" class="grade"></div>
 
-      <h2 class="titulo-secao">Aulas com vagas</h2>
-      <div id="lista-aulas-aluno" class="grade"></div>
+        <h2 class="titulo-secao">Aulas com vagas</h2>
+        <div id="lista-aulas-aluno" class="grade"></div>
+      </div>
+
+      <aside class="lateral">
+        <h2 class="titulo-secao">Minhas aulas</h2>
+        <div id="lista-minhas-aulas"></div>
+      </aside>
     </div>
   </section>
 
@@ -89,6 +96,9 @@
           <button onclick="criarAula()">Cadastrar aula</button>
         </div>
       </div>
+
+      <h2 class="titulo-secao">Planos cadastrados</h2>
+      <div id="lista-planos-recepcao" class="grade"></div>
 
       <h2 class="titulo-secao">Aulas cadastradas (com vagas)</h2>
       <div id="lista-aulas-recepcao" class="grade"></div>

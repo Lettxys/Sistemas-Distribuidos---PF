@@ -70,6 +70,8 @@ class AulasService(aulas_pb2_grpc.AulasServiceServicer):
     def CriarAula(self, request, context):
         if request.vagas <= 0:
             return aulas_pb2.AulaResponse(ok=False, mensagem="Numero de vagas invalido")
+        if not request.nome.strip() or not request.horario.strip():
+            return aulas_pb2.AulaResponse(ok=False, mensagem="Informe o nome e o horario da aula")
         conn = conectar_banco()
         with conn, conn.cursor() as cur:
             cur.execute(
@@ -88,6 +90,35 @@ class AulasService(aulas_pb2_grpc.AulasServiceServicer):
         conn = conectar_banco()
         with conn, conn.cursor() as cur:
             cur.execute("SELECT id, nome, horario, vagas FROM aulas WHERE vagas > 0 ORDER BY horario")
+            linhas = cur.fetchall()
+        conn.close()
+        aulas = [aulas_pb2.AulaResponse(ok=True, id=l[0], nome=l[1], horario=l[2], vagas=l[3]) for l in linhas]
+        return aulas_pb2.ListaAulas(aulas=aulas)
+
+    def ExcluirAula(self, request, context):
+        conn = conectar_banco()
+        try:
+            with conn, conn.cursor() as cur:
+                cur.execute("DELETE FROM aulas WHERE id = %s", (request.id,))
+                if cur.rowcount == 0:
+                    return aulas_pb2.AulaResponse(ok=False, mensagem="Aula nao encontrada")
+        except psycopg2.errors.ForeignKeyViolation:
+            # o banco nao deixa apagar uma aula que ja tem reserva
+            return aulas_pb2.AulaResponse(ok=False, mensagem="Essa aula ja tem reservas")
+        finally:
+            conn.close()
+        return aulas_pb2.AulaResponse(ok=True, id=request.id, mensagem="Aula excluida")
+
+    def ListarReservas(self, request, context):
+        # aulas que o aluno reservou (aqui entram as lotadas tambem)
+        conn = conectar_banco()
+        with conn, conn.cursor() as cur:
+            cur.execute(
+                """SELECT a.id, a.nome, a.horario, a.vagas FROM aulas a
+                   JOIN reservas r ON r.aula_id = a.id
+                   WHERE r.aluno_id = %s ORDER BY a.horario""",
+                (request.aluno_id,),
+            )
             linhas = cur.fetchall()
         conn.close()
         aulas = [aulas_pb2.AulaResponse(ok=True, id=l[0], nome=l[1], horario=l[2], vagas=l[3]) for l in linhas]
