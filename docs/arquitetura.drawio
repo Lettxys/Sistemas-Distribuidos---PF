@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Arquitetura" id="arquitetura">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== servicos ===== -->
+        <mxCell id="notif" value="Notificações" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="580" y="20" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="mailhog" value="MailHog&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;(servidor de e-mail de teste)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="20" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="rabbit" value="" style="shape=message;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="665" y="210" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="rabbitlbl" value="RabbitMQ&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;exchange &quot;academia&quot;&lt;br&gt;fila &quot;notificacoes&quot;&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="745" y="200" width="150" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="aulas" value="Aulas" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="200" y="400" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="matriculas" value="Matrículas" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="580" y="400" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="checkin" value="Check-in" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="960" y="400" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="Autenticação" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="200" y="640" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="gateway" value="API Gateway" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="580" y="640" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="Frontend" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="580" y="880" width="240" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- ===== bancos (PostgreSQL, um banco por servico) ===== -->
+        <mxCell id="db_aulas" value="PostgreSQL&lt;br&gt;&lt;b&gt;aulas_db&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="20" y="397" width="110" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="db_auth" value="PostgreSQL&lt;br&gt;&lt;b&gt;auth_db&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="20" y="637" width="110" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="db_matriculas" value="PostgreSQL&lt;br&gt;&lt;b&gt;matriculas_db&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="680" y="535" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="db_checkin" value="PostgreSQL&lt;br&gt;&lt;b&gt;checkin_db&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="397" width="110" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ===== comunicacao ===== -->
+        <mxCell id="e_front_gw" value="HTTP/REST&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(token JWT)&lt;/font&gt;" style="endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="frontend" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_auth" value="gRPC" style="endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="gateway" target="auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_aulas" value="gRPC" style="endArrow=classic;html=1;fontSize=14;exitX=0;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="gateway" target="aulas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_mat" value="gRPC" style="endArrow=classic;html=1;fontSize=14;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="gateway" target="matriculas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_checkin" value="gRPC" style="endArrow=classic;html=1;fontSize=14;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="gateway" target="checkin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_checkin_mat" value="gRPC" style="endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="checkin" target="matriculas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_aulas_rabbit" value="AMQP&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;reserva.confirmada&lt;/font&gt;" style="endArrow=classic;html=1;fontSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="aulas" target="rabbit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mat_rabbit" value="AMQP&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;plano.vencendo&lt;/font&gt;" style="endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="matriculas" target="rabbit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rabbit_notif" value="AMQP" style="endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="rabbit" target="notif">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_notif_mail" value="SMTP" style="endArrow=classic;html=1;fontSize=14;" edge="1" parent="1" source="notif" target="mailhog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_aulas_db" value="SQL" style="endArrow=none;html=1;fontSize=12;" edge="1" parent="1" source="aulas" target="db_aulas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_auth_db" value="SQL" style="endArrow=none;html=1;fontSize=12;" edge="1" parent="1" source="auth" target="db_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mat_db" value="SQL" style="endArrow=none;html=1;fontSize=12;" edge="1" parent="1" source="matriculas" target="db_matriculas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_checkin_db" value="SQL" style="endArrow=none;html=1;fontSize=12;" edge="1" parent="1" source="checkin" target="db_checkin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== legenda ===== -->
+        <mxCell id="legenda" value="&lt;b&gt;Implantação:&lt;/b&gt; tudo sobe com Docker Compose.&lt;br&gt;Os 4 bancos ficam em um container PostgreSQL, um banco separado por serviço.&lt;br&gt;As setas indicam quem inicia a comunicação." style="text;html=1;align=left;verticalAlign=top;fontSize=12;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="20" y="880" width="420" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
